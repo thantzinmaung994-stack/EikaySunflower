@@ -308,3 +308,37 @@ a.btn { text-decoration: none; }
 /* 採点の説明をミャンマー語で */
 .my-explain-btn { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; border: 1px solid currentColor; background: #fff; color: var(--navy); border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 700; opacity: .9; }
 .my-explain { margin: 6px 0 0; padding: 8px 10px; background: #fff; border-radius: 8px; border: 1px dashed var(--line); color: var(--ink, #1f2937); font-size: 14px; line-height: 1.9; }
+
+/* 練習タブの道具 */
+.tool-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tool-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; padding: 12px 6px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--navy); min-width: 0; }
+.tool-tile .ico { font-size: 26px; line-height: 1.2; }
+.tool-tile b { font-size: 14px; }
+.tool-tile small { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.tool-tile:active { background: #f6f3ea; }
+
+/* 記入画面の道具（5W1Hから作る・例文） */
+.tool-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.tool-btn { border: 1px dashed var(--gold-deep, #b8902c); background: #fffdf5; color: var(--navy); border-radius: 12px; padding: 10px 8px; font-weight: 700; font-size: 14px; }
+.tool-btn.on { border-style: solid; background: var(--gold-soft, #fff1c2); }
+.tool-panel { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; background: #fffdf5; }
+.compose-text { font-size: 16px; line-height: 2; margin: 6px 0; background: #fff; border-radius: 8px; padding: 6px 10px; border: 1px solid var(--line); }
+mark.ph { background: #fff1c2; color: var(--gold-text, #8a6414); border-radius: 4px; padding: 0 2px; font-weight: 700; }
+
+/* 例文 */
+.phrase-search { width: 100%; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; background: #fff; margin-bottom: 8px; }
+.chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; scrollbar-width: none; }
+.chip-row::-webkit-scrollbar { display: none; }
+.chip { flex: none; border: 1px solid var(--line); background: #fff; color: var(--navy); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.chip.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+.part-seg { margin-bottom: 4px; }
+.phrase-list { list-style: none; margin: 6px 0 0; padding: 0; }
+.phrase { display: flex; gap: 8px; align-items: flex-start; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.phrase:last-child { border-bottom: 0; }
+.phrase .soap-letter { flex: none; width: 24px; height: 24px; font-size: 13px; }
+.phrase-body { flex: 1; min-width: 0; }
+.phrase-text { font-size: 15px; line-height: 1.9; }
+.phrase-my { font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.8; }
+.phrase-actions { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.phrase-lock { border: 0; background: none; color: var(--muted); font-weight: 700; padding: 4px 0; }
+.fav-btn { border: 0; background: none; font-size: 20px; color: var(--gold-deep, #b8902c); padding: 0 4px; }

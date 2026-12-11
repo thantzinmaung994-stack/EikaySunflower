@@ -2,6 +2,7 @@ import { CATEGORIES } from '../data/categories';
 import { FACT_QUIZ } from '../data/factQuiz';
 import { GLOSSARY } from '../data/glossary';
 import { LESSONS } from '../data/lessons';
+import { PHRASES } from '../data/phrases';
 import { SCENARIOS } from '../data/scenarios';
 import { JA } from '../i18n';
 import { FINDING_JA } from './checker';
@@ -18,6 +19,7 @@ export function sourceRows(): [key: string, kind: string, ja: string][] {
     rows.push([`scenario.${s.id}.explanation`, '場面（解説）', s.explanation]);
   }
   for (const q of FACT_QUIZ) rows.push([`quiz.${q.id}.why`, 'クイズ（解説）', `${q.text}\n→ ${q.why}`]);
+  for (const p of PHRASES) rows.push([`phrase.${p.id}`, '例文', p.text]);
   for (const g of GLOSSARY) rows.push([`glossary.${g.term}`, '用語辞典', `${g.term}（${g.yomi}）：${g.meaning}`]);
   return rows;
 }

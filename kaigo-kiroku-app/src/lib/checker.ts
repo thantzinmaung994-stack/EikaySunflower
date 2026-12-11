@@ -101,6 +101,7 @@ export const FINDING_JA = {
   'p-empty': 'P（計画）が空です。次に何をするか、「〜する」「〜を観察する」「〜に報告する」と書きましょう。',
   'p-form': 'P は行動で書きます。「〜する」「〜を観察する」「〜に報告する」のように。',
   good: '事実と推測が分けて書けています。数字・時刻も入っています。',
+  placeholder: '［　］が残っています。見たこと・聞いたこと・測ったことに書きかえましょう。',
 } as const;
 
 export type FindingTextKey = keyof typeof FINDING_JA;
@@ -153,6 +154,10 @@ export function checkSoap(soap: Soap, category?: CategoryDef): Finding[] {
       f.push({ code: 'label', severity: 'error', part: where.toUpperCase(), match: word, ...say('label', word), suggestion: hint });
     }
   }
+
+  // --- 例文の［　］が残っていないか ---
+  const left = (['s', 'o', 'a', 'p'] as const).find((k) => /［[^］]*］/.test(soap[k]));
+  if (left) f.push({ code: 'placeholder', severity: 'warn', part: left.toUpperCase(), ...say('placeholder') });
 
   // --- S: 本人の言葉 ---
   const sTrim = soap.s.trim();
