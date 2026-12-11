@@ -3,6 +3,14 @@ import { FieldInput } from '../components/FieldInput';
 import { Ruby } from '../components/Ruby';
 import { Speak } from '../components/Speak';
 import { ResultPanel } from '../components/ResultPanel';
+import { AttemptCompare } from '../components/AttemptCompare';
+import type { Attempt } from '../lib/attempts';
+import { PhrasePicker } from '../components/PhrasePicker';
+import { PlaceholderText } from '../components/PlaceholderText';
+import type { Phrase } from '../data/phrases';
+import { composeFrom5W1H } from '../lib/compose';
+import { polish } from '../lib/polish';
+import { useSettings } from '../lib/settings';
 import { CATEGORIES, categoryById, catName } from '../data/categories';
 import { t } from '../i18n';
 import { evaluate, type CheckResult } from '../lib/checker';
@@ -17,13 +25,16 @@ interface Props {
   initialCategory?: CategoryId;
   onSave: (entry: RecordEntry) => void;
   onExit: () => void;
+  premium: boolean;
+  onLocked: () => void;
 }
 
 const EMPTY_W: FiveW1H = { when: '', where: '', who: '', what: '', why: '', how: '' };
 const EMPTY_SOAP: Soap = { s: '', o: '', a: '', p: '' };
 
 // 場面モード: 場面→項目→5W1H→SOAP→結果 / 自由モード: 項目→5W1H→SOAP→結果
-export function RecordEditor({ lang, scenario, initialCategory, onSave, onExit }: Props) {
+export function RecordEditor({ lang, scenario, initialCategory, onSave, onExit, premium, onLocked }: Props) {
+  const settings = useSettings();
   const [categoryId, setCategoryId] = useState<CategoryId>(scenario?.category ?? initialCategory ?? 'vital');
   const category = categoryById(categoryId);
   const [resident, setResident] = useState(scenario?.resident ?? '');
@@ -31,8 +42,18 @@ export function RecordEditor({ lang, scenario, initialCategory, onSave, onExit }
   const [w, setW] = useState<FiveW1H>(EMPTY_W);
   const [soap, setSoap] = useState<Soap>(EMPTY_SOAP);
   const [result, setResult] = useState<CheckResult | null>(null);
+  /** 書き直す前の回（採点のたびに、前の回をここに残す） */
+  const [history, setHistory] = useState<Attempt[]>([]);
+  /** 最後に採点したときの SOAP（比べるときの「今回」） */
+  const [checkedSoap, setCheckedSoap] = useState<Soap>(EMPTY_SOAP);
   const [savedId, setSavedId] = useState<string | null>(null);
+  /** 今の採点結果を保存したか（書き直して採点し直すと、また保存できる） */
+  const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
+  /** SOAP の画面で開いている道具：例文（場面練習ではヒント）／5W1H から作った文 */
+  const [tool, setTool] = useState<'phrases' | 'compose' | null>(null);
+  const [hintUsed, setHintUsed] = useState(false);
+  const [toolMsg, setToolMsg] = useState('');
 
   const steps = useMemo(() => (scenario ? ['scene', 'fields', 'w', 'soap', 'result'] : ['fields', 'w', 'soap', 'result']), [scenario]);
   const [stepIdx, setStepIdx] = useState(0);
@@ -53,6 +74,7 @@ export function RecordEditor({ lang, scenario, initialCategory, onSave, onExit }
     fields,
     w,
     soap,
+    ...(scenario && hintUsed ? { hintUsed: true } : {}),
   });
 
   const runCheck = () => {
@@ -61,9 +83,13 @@ export function RecordEditor({ lang, scenario, initialCategory, onSave, onExit }
       return;
     }
     setError('');
+    setToolMsg('');
     const entry = buildEntry();
     const r = evaluate(entry, scenario, category);
+    if (result) setHistory((h) => [...h, { soap: checkedSoap, result }]);
+    setCheckedSoap(soap);
     setResult(r);
+    setSaved(false);
     go(1);
   };
 
@@ -71,8 +97,29 @@ export function RecordEditor({ lang, scenario, initialCategory, onSave, onExit }
     const entry = buildEntry();
     entry.score = result?.score;
     setSavedId(entry.id);
+    setSaved(true);
     onSave(entry);
   };
+
+  /** 欄の最後に文を足す（前の文が句点で終わっていなければ句点を補う） */
+  const append = (k: keyof Soap, text: string) =>
+    setSoap((prev) => {
+      const cur = prev[k].trim();
+      const sep = !cur || /[。」』\n]$/.test(cur) ? '' : '。';
+      return { ...prev, [k]: cur + sep + text };
+    });
+
+  const insertPhrase = (p: Phrase) => {
+    append(p.part.toLowerCase() as keyof Soap, p.text);
+    if (scenario) setHintUsed(true);
+    setToolMsg(`${p.part}${t(lang, 'phraseInserted')}`);
+  };
+
+  const composed = useMemo(() => {
+    const c = composeFrom5W1H(w);
+    return { ...c, text: polish(c.text, { plain: settings.polishPlain }).draft };
+  }, [w, settings.polishPlain]);
+  const wEmpty = !Object.values(w).some((x) => x.trim());
 
   // コンポーネントではなく関数にしておく（毎回別コンポーネントになるとフォーカスが外れる）
   const renderSoap = (k: keyof Soap, letter: 'S' | 'O' | 'A' | 'P') => (
@@ -87,6 +134,7 @@ export function RecordEditor({ lang, scenario, initialCategory, onSave, onExit }
         placeholder={t(lang, `${k}Ph` as 'sPh')}
         onChange={(e) => setSoap({ ...soap, [k]: e.target.value })}
       />
+      {/［[^］]*］/.test(soap[k]) && <div className="hint warn">{t(lang, 'placeholderLeft')}</div>}
     </div>
   );
 
@@ -177,6 +225,37 @@ export function RecordEditor({ lang, scenario, initialCategory, onSave, onExit }
               <div className="story"><Ruby text={scenario.story} /></div>
             </details>
           )}
+          <div className="tool-bar">
+            <button type="button" className={`tool-btn${tool === 'compose' ? ' on' : ''}`} onClick={() => setTool(tool === 'compose' ? null : 'compose')}>
+              🧩 {t(lang, 'composeBtn')}
+            </button>
+            <button type="button" className={`tool-btn${tool === 'phrases' ? ' on' : ''}`} onClick={() => setTool(tool === 'phrases' ? null : 'phrases')}>
+              {scenario ? `💡 ${t(lang, 'hintBtn')}` : `📚 ${t(lang, 'phrasesBtn')}`}
+            </button>
+          </div>
+          {tool === 'compose' && (
+            <div className="tool-panel">
+              <b>🧩 {t(lang, 'composeTitle')}</b>
+              {wEmpty ? (
+                <p className="muted">{t(lang, 'composeEmpty')}</p>
+              ) : (
+                <>
+                  <p className="compose-text"><PlaceholderText text={composed.text} /></p>
+                  <div className="muted">{t(lang, 'composeNote')}</div>
+                  <div className="row" style={{ marginTop: 8, gap: 8 }}>
+                    <button type="button" className="btn small" onClick={() => { append('o', composed.text); setToolMsg(`O${t(lang, 'phraseInserted')}`); }}>＋ O{t(lang, 'phraseInsert')}</button>
+                    <button type="button" className="btn ghost small" onClick={() => go(-1)}>{t(lang, 'composeEdit')}</button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+          {tool === 'phrases' && (
+            <div className="tool-panel">
+              <PhrasePicker lang={lang} premium={premium} category={categoryId} onInsert={insertPhrase} onLocked={onLocked} onClose={() => setTool(null)} hint={!!scenario} />
+            </div>
+          )}
+          {toolMsg && <div className="finding good" role="status">✓ {toolMsg}</div>}
           {renderSoap('s', 'S')}
           {renderSoap('o', 'O')}
           {renderSoap('a', 'A')}
@@ -186,7 +265,11 @@ export function RecordEditor({ lang, scenario, initialCategory, onSave, onExit }
       )}
 
       {step === 'result' && result && (
-        <ResultPanel result={result} scenario={scenario} lang={lang} />
+        <>
+          {scenario && hintUsed && <div className="finding info">💡 {t(lang, 'hintUsed')}</div>}
+          <AttemptCompare lang={lang} history={history} soap={checkedSoap} result={result} scored={!!scenario} />
+          <ResultPanel result={result} scenario={scenario} lang={lang} />
+        </>
       )}
 
       <div className="row" style={{ marginTop: 8 }}>
@@ -195,8 +278,8 @@ export function RecordEditor({ lang, scenario, initialCategory, onSave, onExit }
         )}
         {step === 'result' ? (
           <>
-            <button className="btn ghost" onClick={() => go(-1)}>{t(lang, 'tryAgain')}</button>
-            <button className="btn" onClick={save} disabled={!!savedId}>{savedId ? '✓ ' : ''}{t(lang, 'save')}</button>
+            <button className="btn ghost" onClick={() => go(-1)}>✏️ {t(lang, 'rewrite')}</button>
+            <button className="btn" onClick={save} disabled={saved}>{saved ? '✓ ' : ''}{savedId && !saved ? t(lang, 'saveUpdate') : t(lang, 'save')}</button>
             <button className="btn secondary" onClick={onExit}>{t(lang, 'toHistory')}</button>
           </>
         ) : step === 'soap' ? (

@@ -93,6 +93,8 @@ export interface RecordEntry {
   w: FiveW1H;
   soap: Soap;
   score?: number;
+  /** 場面練習で、例文のヒントを使った */
+  hintUsed?: boolean;
 }
 
 export type Severity = 'good' | 'info' | 'warn' | 'error';
@@ -103,6 +105,8 @@ export interface Finding {
   severity: Severity;
   part: string;
   message: string;
+  /** 説明の種類（ミャンマー語訳 finding.<textKey> を引くため） */
+  textKey?: string;
   /** 該当した語句 */
   match?: string;
   suggestion?: string;
@@ -110,7 +114,7 @@ export interface Finding {
 
 export type FindingCode =
   | 'speculation' | 'feeling' | 'vague' | 'label'
-  | 's-empty' | 's-quote' | 'time' | 'number' | 'short' | 'report' | 'a' | 'p' | 'good';
+  | 's-empty' | 's-quote' | 'time' | 'number' | 'short' | 'report' | 'a' | 'p' | 'good' | 'placeholder';
 
 /** ミニクイズ1回分の結果 */
 export interface QuizResult {

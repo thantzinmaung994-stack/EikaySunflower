@@ -11,13 +11,15 @@ interface Props {
   records: RecordEntry[];
   onSelect: (id: string) => void;
   onFree: () => void;
+  onPolish: () => void;
+  onPhrases: () => void;
   premium: boolean;
   onLocked: () => void;
 }
 
 const grade = (s: number) => (s >= 80 ? 'good' : s >= 50 ? 'mid' : 'low');
 
-export function PracticeList({ lang, records, onSelect, onFree, premium, onLocked }: Props) {
+export function PracticeList({ lang, records, onSelect, onFree, onPolish, onPhrases, premium, onLocked }: Props) {
   const [filter, setFilter] = useState<CategoryId | 'all'>('all');
   const list = SCENARIOS.filter((s) => filter === 'all' || s.category === filter);
   const best = (id: string) =>
@@ -27,7 +29,24 @@ export function PracticeList({ lang, records, onSelect, onFree, premium, onLocke
     <>
       <div className="card">
         <h2>{t(lang, 'tabPractice')}</h2>
-        <button className="btn ghost" style={{ marginBottom: 10 }} onClick={onFree}>✏️ {t(lang, 'freeRecord')}</button>
+        <div className="tool-grid">
+          <button className="tool-tile" onClick={onFree}>
+            <span className="ico">✏️</span>
+            <b><Ruby text={t(lang, 'mode_free')} /></b>
+            <small><Ruby text={t(lang, 'toolFreeSub')} /></small>
+          </button>
+          <button className="tool-tile" onClick={onPhrases}>
+            <span className="ico">📚</span>
+            <b><Ruby text={t(lang, 'phrasesTitle')} /></b>
+            <small><Ruby text={t(lang, 'toolPhrasesSub')} /></small>
+          </button>
+          <button className="tool-tile" onClick={onPolish}>
+            <span className="ico">📋</span>
+            <b><Ruby text={t(lang, 'polishTitle')} /></b>
+            <small><Ruby text={t(lang, 'toolPolishSub')} /></small>
+          </button>
+        </div>
+        <h3 style={{ marginTop: 14 }}><Ruby text={t(lang, 'scenePractice')} /></h3>
         <div className="cat-grid">
           <button className={`cat-tile${filter === 'all' ? ' active' : ''}`} onClick={() => setFilter('all')}>
             <span className="ico">📚</span>ALL
