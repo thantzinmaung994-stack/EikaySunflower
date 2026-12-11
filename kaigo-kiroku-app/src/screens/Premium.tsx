@@ -3,6 +3,7 @@ import { Ruby } from '../components/Ruby';
 import { PRICE } from '../data/info';
 import { GLOSSARY } from '../data/glossary';
 import { SCENARIOS } from '../data/scenarios';
+import { isFreePhrase, PHRASES } from '../data/phrases';
 import { t } from '../i18n';
 import {
   buy, canRedeemCode, getPlan, isFreeScenario, isFreeTerm, MANAGE_URL, previewToggleEnabled, purchasesAvailable, redeemCode, restore, type Plan,
@@ -85,6 +86,7 @@ export function Premium({ lang, premium, onPreviewToggle, onOpenInfo, onBack }: 
           <li><span className="mark ok">✓</span><div><Ruby text={`${t(lang, 'benefitScenes')}（${total}${t(lang, 'scenesUnit')}）`} /><small><Ruby text={`${t(lang, 'freeNote')} ${free}${t(lang, 'scenesUnit')}`} /></small></div></li>
           <li><span className="mark ok">✓</span><div><Ruby text={`${t(lang, 'benefitQuiz')}`} /><small>{t(lang, 'freeQuizShort')}</small></div></li>
           <li><span className="mark ok">✓</span><div><Ruby text={`${t(lang, 'benefitTerms')}（${GLOSSARY.length}${t(lang, 'termsUnit')}）`} /><small>{t(lang, 'freeTermsNote').split('（')[0].replace('{free}', String(freeT))}</small></div></li>
+          <li><span className="mark ok">✓</span><div><Ruby text={`${t(lang, 'benefitPhrases')}（${PHRASES.length}${t(lang, 'phraseUnit')}）`} /><small><Ruby text={`${t(lang, 'freeNotePhrases')} ${PHRASES.filter(isFreePhrase).length}${t(lang, 'phraseUnit')}`} /></small></div></li>
           <li><span className="mark ok">✓</span><div><Ruby text={t(lang, 'benefitNew')} /></div></li>
           <li><span className="mark ok">✓</span><div><Ruby text={t(lang, 'benefitReview')} /></div></li>
           <li><span className="mark ok">✓</span><div><Ruby text={t(lang, 'benefitFree')} /></div></li>
